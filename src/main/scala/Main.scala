@@ -46,7 +46,7 @@ private val debugChannel = "1133427274994155582"
   val token = args(0)
 
   val client = JDABuilder.createLight(token, util.EnumSet.of(GatewayIntent.GUILD_MESSAGES, GatewayIntent.DIRECT_MESSAGES, GatewayIntent.MESSAGE_CONTENT))
-    .addEventListeners(new EventReplays)
+    .addEventListeners(new EventHandler)
     .build().awaitReady()
 
   println(ASCII_ART)
