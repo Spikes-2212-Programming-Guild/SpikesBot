@@ -7,10 +7,10 @@ lazy val root = project
   .in(file("."))
   .settings(
     name := "spikesbot",
-    version := "1.0.0",
+    version := "1.0.1",
 
     scalaVersion := scala3Version,
-    libraryDependencies += "net.dv8tion" % "JDA" % "6.7.0",
+    libraryDependencies += "net.dv8tion" % "JDA" % "6.8.0",
 
     Debian / maintainer := "TheSpikes#2212 <spikes.no2212@gmail.com>",
     Debian / packageSummary := "A discord bot for the FRC team The Spikes #2212",
