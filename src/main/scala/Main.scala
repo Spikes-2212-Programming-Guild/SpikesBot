@@ -27,12 +27,6 @@ private var SPIKES_TIME: ZonedDateTime = ZonedDateTime.now(SPIKES_TIMEZONE)
   .withMinute(12)
   .withSecond(0)
   .withNano(0)
-// the time at which messages should be scheduled
-private var SCHEDULING_TIME: ZonedDateTime = ZonedDateTime.now(SPIKES_TIMEZONE)
-  .withHour(23)
-  .withMinute(0)
-  .withSecond(0)
-  .withNano(0)
 
 private val debugChannel = "1133427274994155582"
 
@@ -60,7 +54,6 @@ private val debugChannel = "1133427274994155582"
   )
 
   commands.addCommands(Commands.slash("source-code", "get the source code of this bot"))
-
   schedule2212(client)
 }
 
@@ -70,22 +63,25 @@ def schedule2212(client: JDA): Unit = {
 
   if (SPIKES_TIME.isBefore(now)) SPIKES_TIME = SPIKES_TIME.plusDays(1)
 
-  val time_delay = Duration.between(now, SPIKES_TIME).toMillis
+  val delay = Duration.between(
+    now,
+    SPIKES_TIME
+  ).toMillis
+
   val messageContent = if (SPIKES_TIME.getMonthValue == SPIKES_TIME.getMinute && SPIKES_TIME.getDayOfMonth == SPIKES_TIME.getHour) ASCII_ART else "22:12"
+
+  scheduler.schedule((() => send2212(client, messageContent)): Runnable, delay, TimeUnit.MILLISECONDS)
+  println(s"The next 22:12 message is scheduled in ${delay / 1000 / 60}m.")
+}
+
+def send2212(client: JDA, messageContent: String): Unit = {
 
   client.getGuilds.forEach(guild => guild.getTextChannels.forEach(channel => {
     if (channel.getName == "general") {
-      channel.sendMessage(messageContent).queueAfter(time_delay, TimeUnit.MILLISECONDS)
+      channel.sendMessage(messageContent).queue()
     }
   }))
-  println("The next 22:12 message is scheduled.")
-
-  SCHEDULING_TIME = SCHEDULING_TIME.plusDays(1)
-
-  val schedule_delay = Duration.between(now, SCHEDULING_TIME).toMillis
-
-  scheduler.schedule((() => schedule2212(client)): Runnable, schedule_delay, TimeUnit.MILLISECONDS)
+  schedule2212(client)
 }
-
 
 def msg = "I was compiled by Scala 3. :)"
